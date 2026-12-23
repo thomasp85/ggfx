@@ -20,7 +20,7 @@ rasterise_grob <- function(grob, vp = NULL) {
                         just = c('left', 'bottom'), clip = 'off')
   cur <- dev.cur()
   cap <- agg_capture(
-    width = dim_inch[1], height = dim_inch[2], units = 'in',
+    width = round(dim_pix[1]), height = round(dim_pix[2]), units = 'px',
     background = NA, res = res, scaling = getOption("ggfx.scaling", 1)
   )
   on.exit({

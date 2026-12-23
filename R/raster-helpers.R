@@ -102,7 +102,14 @@ index_raster <- function(raster, cols, rows) {
 #'
 #' @export
 get_raster_area <- function(raster, xmin, ymin, xmax, ymax) {
-  index_raster(raster, seq(xmin, xmax), seq(ymin, ymax))
+  dims <- dim(raster)
+  xmin <- max(0L, as.integer(xmin))
+  ymin <- max(0L, as.integer(ymin))
+  xmax <- min(dims[2], as.integer(xmax))
+  ymax <- min(dims[1], as.integer(ymax))
+  cols <- xmin + seq_len(max(0L, xmax - xmin))
+  rows <- ymin + seq_len(max(0L, ymax - ymin))
+  index_raster(raster, cols, rows)
 }
 
 #' @rdname render_context
@@ -111,9 +118,19 @@ get_raster_area <- function(raster, xmin, ymin, xmax, ymax) {
 #'
 #' @export
 set_raster_area <- function(raster, value, xmin, ymin) {
-  value_dim <- dim(value)
-  cells <- expand.grid(x = seq(xmin, xmin + value_dim[2] - 1), y = seq(ymin, ymin + value_dim[1] - 1))
   dims <- dim(raster)
+  value_dim <- dim(value)
+  cols <- as.integer(xmin) + seq_len(value_dim[2])
+  rows <- as.integer(ymin) + seq_len(value_dim[1])
+  valid_cols <- which(cols >= 1L & cols <= dims[2])
+  valid_rows <- which(rows >= 1L & rows <= dims[1])
+  if (length(valid_cols) == 0L || length(valid_rows) == 0L) {
+    return(raster)
+  }
+  if (length(valid_cols) != value_dim[2] || length(valid_rows) != value_dim[1]) {
+    value <- index_raster(value, valid_cols, valid_rows)
+  }
+  cells <- expand.grid(x = cols[valid_cols], y = rows[valid_rows])
   index <- (cells$y - 1) * dims[2] + cells$x
   raster[index] <- as.integer(value)
   raster
@@ -130,7 +147,7 @@ get_viewport_area <- function(raster) {
 #' @export
 set_viewport_area <- function(raster, value) {
   loc <- viewport_location()
-  set_raster_area(raster, value, loc[1], loc[2])
+  set_raster_area(raster, value, max(0L, loc[1]), max(0L, loc[2]))
 }
 
 #' @rdname render_context

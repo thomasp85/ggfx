@@ -31,5 +31,6 @@ Suggests:
     covr,
     knitr,
     rmarkdown,
-    farver (>= 2.1.0)
+    farver (>= 2.1.0),
+    testthat
 VignetteBuilder: knitr
